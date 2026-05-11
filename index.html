@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Mini Apps</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+body{
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  min-height:100vh;
+  padding:20px;
+  color:white;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:rgba(255,255,255,0.1);
+  backdrop-filter:blur(10px);
+  border-radius:15px;
+  padding:20px;
+  text-align:center;
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+}
+
+button{
+  padding:8px 15px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  background:white;
+  color:#333;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#ddd;
+}
+
+input{
+  padding:8px;
+  border:none;
+  border-radius:8px;
+  margin:5px;
+}
+
+img{
+  border-radius:10px;
+  margin:10px 0;
+}
+
+.profile{
+  width:120px;
+  height:120px;
+  object-fit:cover;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>✨ Mini Apps</h1>
+
+<div class="container">
+
+<!-- Counter -->
+<div class="card">
+  <h2>Counter</h2>
+
+  <h1 id="count">0</h1>
+
+  <button onclick="inc()">+</button>
+  <button onclick="dec()">-</button>
+  <button onclick="resetCounter()">Reset</button>
+</div>
+
+<!-- Tasbeeh -->
+<div class="card">
+  <h2>Tasbeeh</h2>
+
+  <h3 id="zikrName">SubhanAllah</h3>
+
+  <h1 id="zikrCount">0</h1>
+
+  <button onclick="countZikr()">Count</button>
+  <button onclick="resetZikr()">Reset</button>
+</div>
+
+<!-- Weather -->
+<div class="card">
+  <h2>Weather</h2>
+
+  <input type="text" id="city" placeholder="Enter city">
+
+  <button onclick="getWeather()">Check</button>
+
+  <p id="weatherResult"></p>
+</div>
+
+<!-- Student Card -->
+<div class="card">
+  <h2>Student Card</h2>
+
+  <img src="download.jpg" class="profile">
+
+  <h3>Fatima</h3>
+
+  <p>BS Computer Science</p>
+
+  <p>Roll No: 30</p>
+</div>
+
+<!-- Dice -->
+<div class="card">
+  <h2>Dice 🎲</h2>
+
+  <h1 id="dice">1</h1>
+
+  <button onclick="rollDice()">Roll</button>
+</div>
+
+<!-- Image -->
+<div class="card">
+  <h2>Image</h2>
+
+  <img id="img" src="https://picsum.photos/200">
+
+  <br>
+
+  <button onclick="changeImage()">Change</button>
+</div>
+
+<!-- Color -->
+<div class="card">
+  <h2>Color</h2>
+
+  <button onclick="changeColor()">Change Background</button>
+</div>
+
+</div>
+
+<script>
+
+/* Counter */
+
+let count = 0;
+
+function inc(){
+
+  count++;
+
+  update("count", count);
+}
+
+function dec(){
+
+  count--;
+
+  update("count", count);
+}
+
+function resetCounter(){
+
+  count = 0;
+
+  update("count", count);
+}
+
+
+/* Tasbeeh */
+
+let zikrCount = 0;
+
+let phase = 1;
+
+function countZikr(){
+
+  zikrCount++;
+
+  update("zikrCount", zikrCount);
+
+  if(phase === 1 && zikrCount === 33){
+
+    phase = 2;
+
+    zikrCount = 0;
+
+    update("zikrName", "Alhamdulillah");
+
+    update("zikrCount", 0);
+  }
+
+  else if(phase === 2 && zikrCount === 33){
+
+    phase = 3;
+
+    zikrCount = 0;
+
+    update("zikrName", "Astaghfirullah");
+
+    update("zikrCount", 0);
+  }
+
+  else if(phase === 3 && zikrCount === 34){
+
+    alert("Tasbeeh Completed ✅");
+
+    resetZikr();
+  }
+}
+
+function resetZikr(){
+
+  zikrCount = 0;
+
+  phase = 1;
+
+  update("zikrCount", 0);
+
+  update("zikrName", "SubhanAllah");
+}
+
+
+/* Weather */
+
+function getWeather(){
+
+  let cityName = document.getElementById("city").value;
+
+  let result = document.getElementById("weatherResult");
+
+  if(cityName === ""){
+
+    result.innerText = "Please enter a city name";
+
+    return;
+  }
+
+  let apiKey = "560dc8bfa2794a7872a2c953177e7dd9";
+
+  let url =
+  `https://api.openweathermap.org/data/2.5/weather?q=${cityName}&appid=${apiKey}&units=metric`;
+
+  fetch(url)
+
+  .then(response => {
+
+    if(!response.ok){
+
+      throw new Error("City not found");
+    }
+
+    return response.json();
+  })
+
+  .then(data => {
+
+    let temp = data.main.temp;
+
+    let weather = data.weather[0].main;
+
+    result.innerText =
+    `🌡 Temperature: ${temp}°C | ☁ Weather: ${weather}`;
+  })
+
+  .catch(error => {
+
+    result.innerText = error.message;
+  });
+
+}
+
+
+/* Dice */
+
+function rollDice(){
+
+  let randomNumber = Math.floor(Math.random() * 6) + 1;
+
+  update("dice", randomNumber);
+}
+
+
+/* Image */
+
+function changeImage(){
+
+  document.getElementById("img").src =
+  "https://picsum.photos/200?" + Math.random();
+}
+
+
+/* Color */
+
+function changeColor(){
+
+  let colors = [
+    "#ff9a9e",
+    "#a18cd1",
+    "#fbc2eb",
+    "#fad0c4",
+    "#84fab0"
+  ];
+
+  document.body.style.background =
+  colors[Math.floor(Math.random() * colors.length)];
+}
+
+
+/* Helper */
+
+function update(id, val){
+
+  document.getElementById(id).innerText = val;
+}
+
+</script>
+
+</body>
+</html>
